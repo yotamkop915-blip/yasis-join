@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>שאלון יצירת פרופיל - YASIS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* YASIS tokens, from src/app/globals.css (PRD 9.3: navy + champagne gold on warm ivory) */
+:root{
+  --background:oklch(0.985 0.005 95);--foreground:oklch(0.18 0.04 265);
+  --primary:oklch(0.22 0.07 265);--primary-foreground:oklch(0.985 0.005 95);--primary-glow:oklch(0.36 0.12 268);
+  --secondary:oklch(0.96 0.012 90);--muted:oklch(0.965 0.01 90);--muted-foreground:oklch(0.5 0.03 260);
+  --accent:oklch(0.82 0.12 85);--gold:oklch(0.78 0.13 82);--gold-soft:oklch(0.92 0.06 88);
+  --destructive:oklch(0.52 0.205 27.325);--success:oklch(0.5 0.11 155);--success-soft:oklch(0.95 0.035 155);
+  --border:oklch(0.9 0.015 90);--ring:oklch(0.4 0.1 268);--radius:0.625rem;
+  --logo-accent:oklch(0.82 0.12 85);--logo-base:oklch(0.22 0.07 265);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Heebo",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--background);color:var(--foreground);line-height:1.45;-webkit-font-smoothing:antialiased}
+/* compact header */
+.band{background:radial-gradient(120% 160% at 85% 0%,var(--primary-glow) 0%,var(--primary) 60%);color:var(--primary-foreground);padding:14px 16px 46px}
+.band-in{max-width:720px;margin:0 auto}
+.lockup{height:24px;width:auto;display:block;color:var(--primary-foreground)}
+.band h1{font-size:21px;line-height:1.25;font-weight:800;margin:12px 0 6px;letter-spacing:-.01em}
+.gift{display:flex;gap:8px;align-items:flex-start;font-size:15px;color:var(--accent);font-weight:500;margin:0}
+.gift svg{flex:none;margin-top:2px}
+.time{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:13px;color:oklch(0.985 0.005 95 / .75)}
+.card{max-width:720px;margin:-30px auto 0;padding:0 12px 24px;position:relative}
+.sheet{background:#fff;border:1px solid var(--border);border-radius:calc(var(--radius)*1.6);box-shadow:0 10px 30px -14px oklch(0.22 0.07 265 / .2);padding:18px 16px}
+/* questions */
+.grid{display:grid;gap:12px 14px}
+.q{min-width:0}
+.q>label,.q>.qt{display:block;font-weight:600;font-size:15px;margin:0 0 5px}
+.req{color:var(--destructive);margin-inline-start:2px}
+input[type=text],input[type=email],input[type=tel],textarea{width:100%;font:inherit;font-size:16px;color:var(--foreground);background:#fff;
+  border:1.5px solid var(--border);border-radius:var(--radius);padding:8px 12px;min-height:44px;transition:border-color .15s,box-shadow .15s}
+textarea{min-height:0;resize:vertical;line-height:1.45}
+input:focus,textarea:focus{outline:none;border-color:var(--ring);box-shadow:0 0 0 3px oklch(0.4 0.1 268 / .15)}
+input[type=email],input[type=tel]{direction:ltr;text-align:right}
+.q.bad input[type=text],.q.bad input[type=email],.q.bad input[type=tel],.q.bad textarea{border-color:var(--destructive)}
+.err{display:none;color:var(--destructive);font-size:13px;margin-top:4px}
+.q.bad .err{display:block}
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1.5px solid var(--border);border-radius:99px;
+  background:#fff;cursor:pointer;font-size:15px;transition:border-color .15s,background .15s,color .15s;user-select:none}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip:has(input:checked){border-color:var(--primary);background:var(--primary);color:var(--primary-foreground)}
+.chip:has(input:focus-visible){box-shadow:0 0 0 3px oklch(0.4 0.1 268 / .3)}
+.q.bad .chip{border-color:oklch(0.52 0.205 27.325 / .5)}
+.other-in{display:none;margin-top:6px}
+.other-in.on{display:block}
+/* consents */
+.consents{margin-top:20px;padding-top:16px;border-top:1px solid var(--border);display:grid;gap:14px}
+.legal{background:var(--secondary);border-radius:var(--radius);padding:10px 12px;font-size:14px;line-height:1.5;margin:0 0 8px}
+.doc-links{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.doc-link{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1.5px solid var(--border);border-radius:99px;background:#fff;
+  color:var(--primary);font-size:14px;font-weight:600;text-decoration:none}
+.doc-link span{text-decoration:underline;text-underline-offset:3px;text-decoration-color:oklch(0.22 0.07 265 / .35)}
+.doc-link:hover{border-color:var(--primary)}
+.tick{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 16px;border:1.5px solid var(--border);border-radius:var(--radius);
+  background:#fff;cursor:pointer;font-size:15px;font-weight:700}
+.q>label.tick{display:inline-flex;margin:0;font-size:15px}
+.tick input{position:absolute;opacity:0;pointer-events:none}
+.tick .box{flex:none;width:20px;height:20px;border:1.5px solid oklch(0.7 0.02 260);border-radius:6px;display:grid;place-items:center;background:#fff}
+.tick .box::after{content:"";width:11px;height:6px;border:2.5px solid var(--primary-foreground);border-top:0;border-right:0;transform:rotate(-45deg) scale(0);margin-top:-3px;transition:transform .15s}
+.tick:has(input:checked){border-color:var(--primary);background:oklch(0.97 0.01 265)}
+.tick:has(input:checked) .box{background:var(--primary);border-color:var(--primary)}
+.tick:has(input:checked) .box::after{transform:rotate(-45deg) scale(1)}
+.tick:has(input:focus-visible){box-shadow:0 0 0 3px oklch(0.4 0.1 268 / .3)}
+.q.bad .tick{border-color:var(--destructive)}
+a:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* submit */
+.submit-row{margin-top:18px}
+.btn{appearance:none;font:inherit;font-size:17px;font-weight:700;border-radius:var(--radius);min-height:50px;padding:0 22px;cursor:pointer;border:0;width:100%;
+  background:var(--primary);color:var(--primary-foreground);box-shadow:0 6px 16px -8px oklch(0.22 0.07 265 / .6);transition:filter .15s,transform .1s}
+.btn:hover{filter:brightness(1.15)}
+.btn:active{transform:scale(.99)}
+.btn[disabled]{opacity:.6;cursor:progress}
+.missing{display:none;color:var(--destructive);font-size:14px;margin:0 0 8px;font-weight:500}
+.missing.on{display:block}
+.send-err{display:none;margin:0 0 10px;padding:10px 12px;border-radius:var(--radius);background:oklch(0.97 0.02 27);color:var(--destructive);font-size:14px}
+.send-err.on{display:block}
+.err-code{display:block;margin-top:4px;font-size:12px;opacity:.75;direction:ltr;text-align:right}
+/* thank-you */
+.thanks{display:none;text-align:center;padding:18px 0 6px}
+.done .thanks{display:block}
+.done #f{display:none}
+.thanks .ok{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:var(--success-soft);display:grid;place-items:center}
+.thanks h2{font-size:24px;margin:0 0 4px}
+.thanks p{color:var(--muted-foreground);margin:0}
+.dry{display:none;margin-top:14px;text-align:start;direction:ltr;font:12px/1.5 ui-monospace,Consolas,monospace;background:var(--muted);border-radius:var(--radius);padding:10px;white-space:pre-wrap;word-break:break-all}
+.dry.on{display:block}
+.dry-badge{position:fixed;bottom:10px;left:10px;background:var(--destructive);color:#fff;font-size:12px;padding:4px 10px;border-radius:99px;z-index:9}
+.foot{text-align:center;color:var(--muted-foreground);font-size:12px;padding:0 16px 20px}
+@media (min-width:720px){
+  .band{padding:20px 24px 56px}
+  .lockup{height:28px}
+  .band h1{font-size:26px}
+  .card{margin-top:-38px;padding-bottom:32px}
+  .sheet{padding:24px 28px}
+  .grid{grid-template-columns:1fr 1fr}
+  .q.wide{grid-column:1 / -1}
+  .btn{width:auto;min-width:220px}
+}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="band-in">
+    <svg class="lockup" viewBox="34.1 -1106.8 3297.5 1244" role="img" aria-label="YASIS" fill="currentColor"><g transform="translate(-68.2 -859.4) scale(8.5190)"><path d="M52.4 110.6C57 95 88 74 88 44A38 38 0 0 0 12 44C12 74 43 95 47.6 110.6Q50 117 52.4 110.6Z" fill="var(--logo-accent)"/><circle cx="50" cy="44" r="32.6" fill="var(--logo-base)"/><g transform="translate(50 45.5) scale(1.13) translate(-50 -45.5)"><path d="M32.0 24.0 L40.0 24.0 L51.5 50.0 L48.5 55.0Z" fill="var(--logo-accent)"/><path d="M68.0 24.0 L60.0 24.0 L48.5 50.0 L51.5 55.0Z" fill="var(--logo-accent)"/><path d="M47.8 52.0 L52.2 52.0 L54.5 67.0 L45.5 67.0Z" fill="var(--logo-accent)"/><circle cx="50" cy="58.2" r="1.25" fill="var(--logo-base)"/><circle cx="50" cy="62.8" r="1.25" fill="var(--logo-base)"/><g transform="translate(0 -3.2)"><path d="M50 31L45.25 27.5Q44.5 27.2 44.5 28.4L44.5 33.6Q44.5 34.8 45.25 34.5ZM50 31L54.75 27.5Q55.5 27.2 55.5 28.4L55.5 33.6Q55.5 34.8 54.75 34.5Z" fill="var(--logo-accent)"/><rect x="48.7" y="29.635" width="2.6" height="2.73" rx="0.715" fill="var(--logo-accent)"/></g></g></g><path d="M1211.6 0L1039.6 0L1039.6-331L885.6-810L1054.6-810L1131.6-554L1200.6-810L1362.6-810L1211.6-331L1211.6 0M1556.6 0L1387.6 0L1540.6-810L1744.6-810L1895.6 0L1730.6 0L1703.6-171L1584.6-171L1556.6 0M1643.6-594L1600.6-278L1686.6-278L1643.6-594M2224.6 12Q2148.6 12 2097.6-15Q2046.6-42 2020.6-98.5Q1994.6-155 1991.6-245L2144.6-268Q2145.6-216 2154.1-184Q2162.6-152 2178.1-138Q2193.6-124 2215.6-124Q2243.6-124 2252.1-143Q2260.6-162 2260.6-183Q2260.6-233 2236.6-267.5Q2212.6-302 2171.6-337L2101.6-398Q2055.6-437 2024.1-486.5Q1992.6-536 1992.6-609Q1992.6-712 2053.6-766.5Q2114.6-821 2219.6-821Q2284.6-821 2324.1-799Q2363.6-777 2384.1-741.5Q2404.6-706 2412.1-666.5Q2419.6-627 2420.6-591L2266.6-572Q2265.6-608 2262.1-634.5Q2258.6-661 2247.6-675.5Q2236.6-690 2213.6-690Q2188.6-690 2177.1-669Q2165.6-648 2165.6-627Q2165.6-582 2187.1-553.5Q2208.6-525 2243.6-494L2310.6-435Q2363.6-390 2400.1-333Q2436.6-276 2436.6-192Q2436.6-135 2410.6-88.5Q2384.6-42 2337.1-15Q2289.6 12 2224.6 12M2743.6 0L2564.6 0L2564.6-810L2743.6-810L2743.6 0M3119.6 12Q3043.6 12 2992.6-15Q2941.6-42 2915.6-98.5Q2889.6-155 2886.6-245L3039.6-268Q3040.6-216 3049.1-184Q3057.6-152 3073.1-138Q3088.6-124 3110.6-124Q3138.6-124 3147.1-143Q3155.6-162 3155.6-183Q3155.6-233 3131.6-267.5Q3107.6-302 3066.6-337L2996.6-398Q2950.6-437 2919.1-486.5Q2887.6-536 2887.6-609Q2887.6-712 2948.6-766.5Q3009.6-821 3114.6-821Q3179.6-821 3219.1-799Q3258.6-777 3279.1-741.5Q3299.6-706 3307.1-666.5Q3314.6-627 3315.6-591L3161.6-572Q3160.6-608 3157.1-634.5Q3153.6-661 3142.6-675.5Q3131.6-690 3108.6-690Q3083.6-690 3072.1-669Q3060.6-648 3060.6-627Q3060.6-582 3082.1-553.5Q3103.6-525 3138.6-494L3205.6-435Q3258.6-390 3295.1-333Q3331.6-276 3331.6-192Q3331.6-135 3305.6-88.5Q3279.6-42 3232.1-15Q3184.6 12 3119.6 12"/><g transform="translate(2654.1 -994.8) scale(29.4545) translate(-50 -31)"><path d="M50 31L45.25 27.5Q44.5 27.2 44.5 28.4L44.5 33.6Q44.5 34.8 45.25 34.5ZM50 31L54.75 27.5Q55.5 27.2 55.5 28.4L55.5 33.6Q55.5 34.8 54.75 34.5Z" fill="var(--logo-accent)"/><rect x="48.7" y="29.635" width="2.6" height="2.73" rx="0.715" fill="var(--logo-accent)"/></g></svg>
+    <h1>שאלון יצירת פרופיל - YASIS</h1>
+    <p class="gift"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span>מענה על השאלון מזכה ב3 חודשים מתנה של הופעה באתר, ללא התחייבות.</span></p>
+    <span class="time"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>כ-2 דקות</span>
+  </div>
+</header>
+
+<main class="card">
+  <div class="sheet" id="sheet">
+    <form id="f" novalidate autocomplete="on">
+      <div aria-hidden="true" style="position:absolute;inset-inline-start:-9999px;width:1px;height:1px;overflow:hidden"><label>website <input type="text" name="website" id="hp" tabindex="-1" autocomplete="off"></label></div>
+      <div class="grid">
+        <div class="q" data-req="text">
+          <label for="q_hall">שם האולם:<span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="q_hall" name="entry.1629179570" autocomplete="organization" required>
+          <div class="err">זהו שדה חובה</div>
+        </div>
+        <div class="q" data-req="text">
+          <label for="q_name">שם מלא של ממלא הטופס:<span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="q_name" name="entry.1709249906" autocomplete="name" required>
+          <div class="err">זהו שדה חובה</div>
+        </div>
+        <div class="q" data-req="email">
+          <label for="q_mail">מייל ליצירת קשר:<span class="req" aria-hidden="true">*</span></label>
+          <input type="email" id="q_mail" name="entry.794439758" autocomplete="email" inputmode="email" required>
+          <div class="err" data-msg-empty="זהו שדה חובה" data-msg-bad="נראה שכתובת המייל חסרה משהו">זהו שדה חובה</div>
+        </div>
+        <div class="q" data-req="tel">
+          <label for="q_tel">מספר טלפון לפניות ולידים:<span class="req" aria-hidden="true">*</span></label>
+          <input type="tel" id="q_tel" name="entry.2013840618" autocomplete="tel" inputmode="tel" required>
+          <div class="err" data-msg-empty="זהו שדה חובה" data-msg-bad="נראה שמספר הטלפון קצר מדי">זהו שדה חובה</div>
+        </div>
+        <div class="q" data-req="text">
+          <label for="q_cap">כמות קהל מקסימלית:<span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="q_cap" name="entry.688970287" inputmode="numeric" required>
+          <div class="err">זהו שדה חובה</div>
+        </div>
+        <div class="q" data-req="radio">
+          <div class="qt" id="t_acc">האם קיימת נגישות:<span class="req" aria-hidden="true">*</span></div>
+          <div class="chips" role="radiogroup" aria-labelledby="t_acc">
+            <label class="chip"><input type="radio" name="entry.1229585718" value="כן">כן</label>
+            <label class="chip"><input type="radio" name="entry.1229585718" value="לא">לא</label>
+          </div>
+          <div class="err" data-msg-empty="יש לבחור אחת מהאפשרויות" data-msg-other="יש לכתוב מה באפשרות 'אחר'">יש לבחור אחת מהאפשרויות</div>
+        </div>
+        <div class="q" data-req="text">
+          <label for="q_kosher">סוג כשרות:<span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="q_kosher" name="entry.897493698" required>
+          <div class="err">זהו שדה חובה</div>
+        </div>
+        <div class="q" data-req="text">
+          <label for="q_price">טווח מחירים:<span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="q_price" name="entry.1695739818" required>
+          <div class="err">זהו שדה חובה</div>
+        </div>
+        <div class="q wide">
+          <label for="q_desc">תיאור האולם בכמה מילים: (לא חובה)</label>
+          <textarea id="q_desc" name="entry.1626550841" rows="3"></textarea>
+        </div>
+        <div class="q wide" data-req="checkbox-other">
+          <div class="qt" id="t_ev">סוגי אירועים באולם: (לא חובה)</div>
+          <div class="chips" role="group" aria-labelledby="t_ev">
+            <label class="chip"><input type="checkbox" name="entry.561162898" value="חתונה">חתונה</label>
+            <label class="chip"><input type="checkbox" name="entry.561162898" value="ברית\בריתה">ברית/בריתה</label>
+            <label class="chip"><input type="checkbox" name="entry.561162898" value="בר\בת מצווה">בר/בת מצווה</label>
+            <label class="chip"><input type="checkbox" name="entry.561162898" value="חינה">חינה</label>
+            <label class="chip"><input type="checkbox" name="entry.561162898" value="יום הולדת">יום הולדת</label>
+            <label class="chip"><input type="checkbox" name="entry.561162898" value="כנס\אירוע עסקי">כנס/אירוע עסקי</label>
+            <label class="chip"><input type="checkbox" name="entry.561162898" value="__other_option__" data-other="ev_other">אחר:</label>
+          </div>
+          <input type="text" class="other-in" id="ev_other" name="entry.561162898.other_option_response" aria-label="אחר">
+          <div class="err">יש לכתוב מה באפשרות 'אחר'</div>
+        </div>
+      </div>
+
+      <!-- the founder's legal text, verbatim; only the raw URLs became labelled links -->
+      <div class="consents">
+        <div class="q" data-req="radio">
+          <div class="legal" id="t_terms">אני מאשר שקראתי את ההסכם בכלל ואת תנאי השימוש בפרט, וכמו כן את מדיניות הפרטיות, ואני מודע ומסכים לכל האמור בהם.</div>
+          <div class="doc-links"><a class="doc-link" href="https://docs.google.com/document/d/1yZK0rO7OBgBLEDQWamK69-SIbj_NemkS/view" target="_blank" rel="noopener noreferrer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>הסכם ותנאי שימוש</span></a><a class="doc-link" href="https://docs.google.com/document/d/1Zi1K_10gMfZkOXZjDjJLu-YxiqYVcuZA/view" target="_blank" rel="noopener noreferrer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>תנאי פרטיות</span></a></div>
+          <label class="tick"><input type="radio" name="entry.1070255835" value="אני מאשר\ת" aria-describedby="t_terms"><span class="box"></span>אני מאשר/ת<span class="req" aria-hidden="true">*</span></label>
+          <div class="err">יש לסמן את האישור</div>
+        </div>
+        <div class="q" data-req="radio">
+          <div class="legal" id="t_media">אני מאשר לפלטפורמת יאסיס לפרסם את האולם בהתאם לפרטים שמילאתי בטופס זה ולעשות שימוש בתמונות, סרטונים וכל מדיה שהיא מעמודי הרשתות החברתיות והאתר הרשמי של האולם אם יש.</div>
+          <label class="tick"><input type="radio" name="entry.193295016" value="אני מאשר\ת" aria-describedby="t_media"><span class="box"></span>אני מאשר/ת<span class="req" aria-hidden="true">*</span></label>
+          <div class="err">יש לסמן את האישור</div>
+        </div>
+      </div>
+
+      <div class="submit-row">
+        <p class="missing" id="missing" role="alert">חסרים שדות חובה. סימנו אותם באדום.</p>
+        <div class="send-err" id="sendErr" role="alert"><strong>השליחה לא נקלטה.</strong> התשובות שלכם עדיין כאן. אפשר ללחוץ שוב על "שליחה". אם זה חוזר, פנו למי ששלח לכם את הקישור. <span class="err-code" id="errCode"></span></div>
+        <button type="submit" class="btn" id="send">שליחה</button>
+      </div>
+    </form>
+
+    <section class="thanks" id="thanks" tabindex="-1" aria-live="polite">
+      <div class="ok"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="oklch(0.5 0.11 155)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2>תודה! הפרטים התקבלו</h2>
+      <p>אפשר לסגור את החלון.</p>
+      <pre class="dry" id="dryOut"></pre>
+    </section>
+  </div>
+</main>
+<footer class="foot">YASIS · yasis.co.il</footer>
+
+<script>
+(function(){
+  // ?dry=1 -> the answers are checked but NOT sent (for testing only).
+  var QS = new URLSearchParams(location.search);
+  var DRY = QS.get("dry") === "1";
+  var FORM_RESPONSE_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeefCZB-XCCx7Z-hKFISyDjdgn50h6WbTquL-IhsROJkLUerQ/formResponse";
+  var PREVIEW = !!window.__PREVIEW__;
+  var f = document.getElementById("f"), send = document.getElementById("send");
+  var missing = document.getElementById("missing"), err = document.getElementById("sendErr"), errCode = document.getElementById("errCode");
+  if (DRY || PREVIEW) { var b = document.createElement("div"); b.className = "dry-badge"; b.textContent = "DRY RUN · לא נשלח"; document.body.appendChild(b); }
+
+  f.addEventListener("change", function(e){
+    var t = e.target;
+    if (t.type === "radio" || t.type === "checkbox") {
+      f.querySelectorAll("input[data-other]").forEach(function(o){
+        var box = document.getElementById(o.dataset.other);
+        box.classList.toggle("on", o.checked);
+        if (o.checked && o === t) box.focus();
+      });
+    }
+    recheck(t);
+  });
+  f.addEventListener("input", function(e){ recheck(e.target); });
+  function recheck(t){
+    var q = t.closest(".q"); if (q && q.classList.contains("bad")) validate(q);
+    if (!f.querySelector(".q.bad")) missing.classList.remove("on");
+  }
+
+  function setErr(q, ok, key){
+    q.classList.toggle("bad", !ok);
+    var e = q.querySelector(".err");
+    if (e && key && e.dataset["msg" + key]) e.textContent = e.dataset["msg" + key];
+    var inp = q.querySelector("input[type=text]:not(.other-in),input[type=email],input[type=tel],textarea");
+    if (inp) inp.setAttribute("aria-invalid", ok ? "false" : "true");
+    return ok;
+  }
+  function validate(q){
+    var kind = q.dataset.req; if (!kind) return true;
+    if (kind === "text") return setErr(q, q.querySelector("input,textarea").value.trim() !== "");
+    if (kind === "email") {
+      var v = q.querySelector("input").value.trim();
+      if (!v) return setErr(q, false, "Empty");
+      return setErr(q, /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), "Bad");
+    }
+    if (kind === "tel") {
+      var d = q.querySelector("input").value.replace(/\D/g, "");
+      if (!d) return setErr(q, false, "Empty");
+      return setErr(q, d.length >= 9, "Bad");
+    }
+    if (kind === "radio") {
+      var c = q.querySelector("input[type=radio]:checked");
+      if (!c) return setErr(q, false, "Empty");
+      if (c.dataset.other && !document.getElementById(c.dataset.other).value.trim()) return setErr(q, false, "Other");
+      return setErr(q, true);
+    }
+    if (kind === "checkbox-other") {
+      var o = q.querySelector("input[data-other]");
+      return setErr(q, !(o.checked && !document.getElementById(o.dataset.other).value.trim()));
+    }
+    return true;
+  }
+  function validAll(){
+    var first = null;
+    f.querySelectorAll(".q").forEach(function(q){ if (!validate(q) && !first) first = q; });
+    missing.classList.toggle("on", !!first);
+    if (first) {
+      first.scrollIntoView({ behavior: "smooth", block: "center" });
+      var t = first.querySelector("input[type=text]:not(.other-in),input[type=email],input[type=tel],textarea") ||
+              first.querySelector(".other-in.on") || first.querySelector("input");
+      if (t) setTimeout(function(){ t.focus({ preventScroll: true }); }, 250);
+    }
+    return !first;
+  }
+
+  // {"1629179570": "...", "561162898": ["...", "..."], "1229585718.other_option_response": "...", "website": ""}
+  function collect(){
+    var p = {};
+    f.querySelectorAll("input,textarea").forEach(function(el){
+      if (!el.name) return;
+      if ((el.type === "radio" || el.type === "checkbox") && !el.checked) return;
+      if (el.classList.contains("other-in")) {
+        var owner = f.querySelector('input[data-other="' + el.id + '"]');
+        if (!owner || !owner.checked) return;
+      }
+      var v = el.value.trim(); if (v === "") return;
+      var key = el.name.replace(/^entry\./, "");
+      if (el.type === "checkbox") (p[key] = p[key] || []).push(v); else p[key] = v;
+    });
+    return p;
+  }
+
+  function busy(on){ send.disabled = on; send.textContent = on ? "שולחים…" : "שליחה"; }
+  function fail(code){
+    busy(false);
+    errCode.textContent = code ? ("קוד: " + code) : "";
+    err.classList.add("on");
+    err.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  function done(r){
+    if (r.dry) {
+      var out = document.getElementById("dryOut");
+      out.textContent = "DRY RUN · לא נשלח\n\n" +String(r.body || "").split("&").map(function(kv){
+        var i = kv.indexOf("="); return decodeURIComponent(kv.slice(0, i)) + " = " + decodeURIComponent(kv.slice(i + 1).replace(/\+/g, " "));
+      }).join("\n");
+      out.classList.add("on");
+    }
+    document.getElementById("sheet").classList.add("done");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    setTimeout(function(){ document.getElementById("thanks").focus({ preventScroll: true }); }, 60);
+  }
+
+  // Sends straight to the Google Form (no Apps Script): a real HTML form posted into a hidden frame, so it works
+  // for anyone, signed in to Google or not. The answers are checked here first against the form's exact options.
+  function post(p){
+    var sink = document.getElementById("gf_sink");
+    if (!sink) {
+      sink = document.createElement("iframe");
+      sink.name = sink.id = "gf_sink"; sink.title = "send"; sink.setAttribute("aria-hidden", "true"); sink.tabIndex = -1;
+      sink.style.cssText = "position:absolute;width:1px;height:1px;border:0;opacity:0;pointer-events:none;inset-inline-start:-9999px";
+      document.body.appendChild(sink);
+    }
+    var gf = document.createElement("form");
+    gf.action = FORM_RESPONSE_URL; gf.method = "POST"; gf.target = "gf_sink"; gf.acceptCharset = "UTF-8"; gf.style.display = "none";
+    var add = function(k, v){ var i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = v; gf.appendChild(i); };
+    Object.keys(p).forEach(function(k){
+      if (k === "website") return;
+      [].concat(p[k]).forEach(function(v){ add("entry." + k, v); });
+    });
+    add("fvv", "1"); add("pageHistory", "0");
+    document.body.appendChild(gf);
+    var finished = false;
+    var timer = setTimeout(function(){ if (!finished) { finished = true; fail("timeout"); } }, 20000);
+    sink.onload = function(){ if (finished) return; finished = true; clearTimeout(timer); gf.remove(); done({}); };
+    gf.submit();
+  }
+
+  f.addEventListener("submit", function(e){
+    e.preventDefault();
+    err.classList.remove("on");
+    if (!validAll()) return;
+    var p = collect();
+    if (p.website) { done({}); return; }                       // a bot filled the hidden field: pretend, send nothing
+    if (DRY || PREVIEW) {
+      done({ dry: true, body: Object.keys(p).map(function(k){ return [].concat(p[k]).map(function(v){ return "entry." + k + "=" + encodeURIComponent(v); }).join("&"); }).join("&") });
+      return;
+    }
+    if (navigator.onLine === false) { fail("offline"); return; }
+    busy(true);
+    post(p);
+  });
+})();
+</script>
+</body>
+</html>
