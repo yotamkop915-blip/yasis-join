@@ -331,14 +331,18 @@ a:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:
 
   // Sends straight to the Google Form (no Apps Script): a real HTML form posted into a hidden frame, so it works
   // for anyone, signed in to Google or not. The answers are checked here first against the form's exact options.
+  // The hidden frame exists from page load, so its own first (empty) load can never be taken for "sent".
+  var sink = document.createElement("iframe");
+  sink.name = sink.id = "gf_sink"; sink.title = "send"; sink.setAttribute("aria-hidden", "true"); sink.tabIndex = -1;
+  sink.style.cssText = "position:absolute;width:1px;height:1px;border:0;opacity:0;pointer-events:none;inset-inline-start:-9999px";
+  document.body.appendChild(sink);
+  var pending = null;   // set only while a real send is on its way
+  sink.addEventListener("load", function(){
+    if (!pending) return;
+    var job = pending; pending = null; clearTimeout(job.timer); job.form.remove(); done({});
+  });
+
   function post(p){
-    var sink = document.getElementById("gf_sink");
-    if (!sink) {
-      sink = document.createElement("iframe");
-      sink.name = sink.id = "gf_sink"; sink.title = "send"; sink.setAttribute("aria-hidden", "true"); sink.tabIndex = -1;
-      sink.style.cssText = "position:absolute;width:1px;height:1px;border:0;opacity:0;pointer-events:none;inset-inline-start:-9999px";
-      document.body.appendChild(sink);
-    }
     var gf = document.createElement("form");
     gf.action = FORM_RESPONSE_URL; gf.method = "POST"; gf.target = "gf_sink"; gf.acceptCharset = "UTF-8"; gf.style.display = "none";
     var add = function(k, v){ var i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = v; gf.appendChild(i); };
@@ -348,9 +352,7 @@ a:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:
     });
     add("fvv", "1"); add("pageHistory", "0");
     document.body.appendChild(gf);
-    var finished = false;
-    var timer = setTimeout(function(){ if (!finished) { finished = true; fail("timeout"); } }, 20000);
-    sink.onload = function(){ if (finished) return; finished = true; clearTimeout(timer); gf.remove(); done({}); };
+    pending = { form: gf, timer: setTimeout(function(){ if (pending) { pending.form.remove(); pending = null; fail("timeout"); } }, 20000) };
     gf.submit();
   }
 
